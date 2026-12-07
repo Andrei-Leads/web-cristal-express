@@ -1,37 +1,32 @@
-import { BotonLlamada } from "@andrei-leads/core";
-import { Phone } from "lucide-react";
-
-import { buttonVariants } from "@/components/ui/button";
-import { h2Seccion, seccion } from "@/lib/estilos";
+import { Badge } from "@/components/ui/badge";
+import { seccion, seccionBorde } from "@/lib/estilos";
 
 type Props = {
   zonas: string[];
-  telefono: string;
 };
 
 /** Municipios donde se trabaja: etiquetas, nunca enlaces ni páginas. */
-export function Zonas({ zonas, telefono }: Props) {
+export function Zonas({ zonas }: Props) {
   if (zonas.length === 0) return null;
   return (
-    <section className={`bg-tarjeta ${seccion}`}>
-      <div className="contenedor flex flex-col gap-4">
-        <h2 className={h2Seccion}>Dónde trabajamos</h2>
+    <section aria-labelledby="zonas-titulo" className={`${seccion} ${seccionBorde}`}>
+      <div className="contenedor flex flex-col gap-5">
+        <h2
+          id="zonas-titulo"
+          className="m-0 text-[clamp(1.625rem,1.2rem+1.78vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance"
+        >
+          Dónde trabajamos
+        </h2>
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
           {zonas.map((zona) => (
             <li key={zona}>
-              <span className="inline-block rounded-md border border-linea bg-papel px-3 py-2 font-semibold">
+              <Badge className="min-h-10 px-3.5 py-0">
+                <span aria-hidden="true" className="size-1.5 flex-none border border-tinta-suave" />
                 {zona}
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="m-0 font-semibold">¿Tu zona no aparece? Llámanos</p>
-          <BotonLlamada telefono={telefono} className={buttonVariants({ variant: "llamadaPequena" })}>
-            <Phone aria-hidden="true" className="size-5" />
-            <span>Llamar</span>
-          </BotonLlamada>
-        </div>
       </div>
     </section>
   );

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
-import { ChevronDown } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ function AccordionItem({
   );
 }
 
-/** Pregunta: botón a todo el ancho, fila de ≥ 56 px. */
+/** Pregunta: botón a todo el ancho (≥ 56 px) con indicador +/– de 36 px y borde tinta-suave. */
 function AccordionTrigger({
   className,
   children,
@@ -34,17 +34,20 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-lg leading-[1.3] font-bold",
+          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 py-3 text-left text-lg leading-[1.3] font-semibold text-tinta",
           className
         )}
         {...props}
       >
         <span>{children}</span>
-        {/* Sin JS todas las respuestas están abiertas: la flecha apunta hacia arriba en todas. */}
-        <ChevronDown
+        <span
           aria-hidden="true"
-          className="size-5 flex-none rotate-180 transition-transform [.js_&]:group-data-[state=closed]:rotate-0"
-        />
+          className="flex size-9 flex-none items-center justify-center rounded-boton border border-tinta-suave bg-tarjeta group-hover:bg-gris-claro"
+        >
+          {/* Sin JS todas las respuestas están abiertas: se ve «−» en todas. */}
+          <Plus strokeWidth={1.5} className="hidden size-5 [.js_&]:group-data-[state=closed]:block" />
+          <Minus strokeWidth={1.5} className="size-5 [.js_&]:group-data-[state=closed]:hidden" />
+        </span>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
@@ -69,7 +72,7 @@ function AccordionContent({
       className="[.js_&]:data-[state=closed]:hidden"
       {...props}
     >
-      <div className={cn("max-w-[64ch] pb-4 text-tinta-suave", className)}>{children}</div>
+      <div className={cn("max-w-[68ch] pb-5 text-tinta-suave", className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
 }

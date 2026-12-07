@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotonLlamada, BotonWhatsApp } from "@andrei-leads/core";
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 
-import { ContenidoLlamada } from "@/components/ContenidoLlamada";
+import { EncabezadoSeccion } from "@/components/EncabezadoSeccion";
 import { buttonVariants } from "@/components/ui/button";
 import config from "@/site.config";
-import { etiqueta13, seccion } from "@/lib/estilos";
+import { seccion } from "@/lib/estilos";
+import { telefonoVisible } from "@/lib/formato";
 import { MENSAJE_NO_ENCONTRADA } from "@/lib/mensajes";
 
 // Next añade <meta name="robots" content="noindex"> a toda respuesta 404. Aquí se
@@ -19,54 +20,59 @@ export const metadata: Metadata = {
 };
 
 const enlaces = [
-  { href: "/", texto: "Inicio" },
-  { href: "/servicios", texto: "Averías que reparamos" },
+  { href: "/", texto: "Volver al inicio" },
+  { href: "/servicios", texto: "Ver servicios" },
   { href: "/contacto", texto: "Contacto" },
 ];
 
-/** 404 de «Reparaciones»: filas-enlace como las de averías y la llamada grande. */
+/** 404 de «Medida»: encabezado con cota, enlaces con flecha y tarjeta de contacto (WhatsApp primero). */
 export default function NotFound() {
   const { telefono, whatsapp } = config.contacto;
+  const numero = telefonoVisible(telefono);
   return (
-    <section className={`contenedor flex flex-col gap-6 ${seccion}`}>
-      <div className="flex flex-col gap-2">
-        <p className={`m-0 text-acero ${etiqueta13}`}>Error 404</p>
-        <h1 className="m-0 text-[32px] leading-[1.05] font-extrabold tracking-[-0.015em] text-balance md:text-[56px]">
-          No encontramos esta página
-        </h1>
-        <p className="m-0 max-w-[60ch] text-tinta-suave">
-          Puede que el enlace esté mal o que la página ya no exista. Si tienes una avería, llámanos y te lo
-          solucionamos.
-        </p>
-      </div>
-      <div className="grid items-start gap-7 md:grid-cols-2 md:gap-14">
-        <div className="flex flex-col gap-2.5">
-          <BotonLlamada telefono={telefono} className={buttonVariants({ variant: "llamadaHero" })}>
-            <ContenidoLlamada telefono={telefono} tamanoNumero="31" />
-          </BotonLlamada>
-          {whatsapp && (
-            <BotonWhatsApp
-              numero={whatsapp}
-              mensaje={MENSAJE_NO_ENCONTRADA}
-              className={buttonVariants({ variant: "whatsappSecundario" })}
-            >
-              <MessageCircle aria-hidden="true" className="size-5" />
-              <span>Escribir por WhatsApp</span>
-            </BotonWhatsApp>
-          )}
-        </div>
+    <section className={`contenedor flex flex-col gap-[clamp(24px,3vw,40px)] ${seccion}`}>
+      <EncabezadoSeccion
+        cota="404"
+        nivel="h1"
+        titulo="No encontramos esta página"
+        entradilla="Puede que el enlace esté mal o que la página ya no exista. Desde aquí puedes seguir mirando o preguntarnos directamente."
+      />
+      <div className="grid items-start gap-8 md:grid-cols-2 md:gap-14">
         <nav aria-label="Páginas principales">
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {enlaces.map((e) => (
               <li key={e.href}>
-                <Link href={e.href} className={buttonVariants({ variant: "filaAveria" })}>
-                  <span className="flex-1 text-lg font-bold">{e.texto}</span>
-                  <ChevronRight aria-hidden="true" className="size-5 flex-none" />
+                <Link href={e.href} className={buttonVariants({ variant: "enlaceFlecha" })}>
+                  {e.texto}
+                  <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4" />
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
+        <div className="flex flex-col gap-3 rounded-tarjeta border border-linea bg-tarjeta p-5 md:p-6">
+          {whatsapp ? (
+            <>
+              <BotonWhatsApp
+                numero={whatsapp}
+                mensaje={MENSAJE_NO_ENCONTRADA}
+                className={buttonVariants({ variant: "whatsappServicio" })}
+              >
+                <MessageCircle aria-hidden="true" strokeWidth={1.5} className="size-5 flex-none" />
+                Escribir por WhatsApp
+              </BotonWhatsApp>
+              <BotonLlamada telefono={telefono} className={buttonVariants({ variant: "llamadaSecundaria" })}>
+                <Phone aria-hidden="true" strokeWidth={1.5} className="size-5 flex-none" />
+                <span>o llama al {numero}</span>
+              </BotonLlamada>
+            </>
+          ) : (
+            <BotonLlamada telefono={telefono} className={buttonVariants({ variant: "llamadaTarjeta" })}>
+              <Phone aria-hidden="true" strokeWidth={1.5} className="size-5 flex-none" />
+              Llamar al {numero}
+            </BotonLlamada>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,11 +1,16 @@
 /** Clases compartidas entre secciones y páginas. */
 
-/** h2 de sección: 800, 26px → 40px en md. */
-export const h2Seccion =
-  "m-0 text-[26px] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance md:text-[40px]";
+/** Padding vertical de sección: clamp(48px, 7vw, 96px). */
+export const seccion = "py-[clamp(48px,7vw,96px)]";
 
-/** Padding vertical de sección: ~36px móvil, ~80px escritorio. */
-export const seccion = "py-9 md:py-20";
+/** Línea de plano entre secciones. */
+export const seccionBorde = "border-t border-linea";
 
-/** Etiqueta de 13px en mayúsculas (única excepción a «sin mayúsculas»). */
-export const etiqueta13 = "text-[13px] font-bold tracking-[0.08em] uppercase";
+/** Clases de la nav de migas (ver components/Migas.tsx). */
+export const migas = {
+  nav: "text-[15px] text-tinta-suave",
+  lista: "m-0 flex list-none flex-wrap items-center p-0",
+  item: "flex items-center",
+  enlace: "inline-flex min-h-11 items-center text-tinta underline underline-offset-4 hover:decoration-2",
+  actual: "inline-flex min-h-11 items-center text-tinta-suave",
+} as const;

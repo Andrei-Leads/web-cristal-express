@@ -3,22 +3,32 @@ import Link from "next/link";
 import { BotonLlamada, type Imagen } from "@andrei-leads/core";
 import { Phone } from "lucide-react";
 
+import { EnlacePresupuesto } from "@/components/EnlacePresupuesto";
 import { buttonVariants } from "@/components/ui/button";
 import { telefonoVisible, type Ancla } from "@/lib/formato";
+import { cn } from "@/lib/utils";
 import { MenuMovil } from "./MenuMovil";
 
 type Props = {
   nombre: string;
   logo?: Imagen;
   telefono: string;
+  whatsapp?: string;
   items: Ancla[];
 };
 
-/** Cabecera fija. Un único bloque nombre (+ logo opcional a su izquierda) enlaza a «/». */
-export function Cabecera({ nombre, logo, telefono, items }: Props) {
+/**
+ * Cabecera sticky. Un único enlace a «/» con el logo (opcional) a la izquierda del nombre.
+ * Móvil y tableta: nombre + «Llamar» + menú (+ «Pedir presupuesto» desde 768 px).
+ * Escritorio (lg): enlaces del menú + «Pedir presupuesto» + número.
+ */
+export function Cabecera({ nombre, logo, telefono, whatsapp, items }: Props) {
+  // Nombre largo: en móvil (< 640 px) «Llamar» queda solo con el icono (texto sr-only)
+  // para que el nombre quepa en 2 líneas y no empuje el asistente bajo la barra.
+  const nombreLargo = nombre.length > 24;
   return (
-    <header className="sticky top-0 z-20 border-b border-linea bg-tarjeta">
-      <div className="contenedor flex min-h-16 items-center gap-2.5 py-2">
+    <header className="sticky top-0 z-20 border-b border-linea bg-papel/97">
+      <div className="contenedor flex min-h-14 items-center gap-2 py-1.5 md:gap-3">
         <Link
           href="/"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-tinta no-underline"
@@ -28,38 +38,52 @@ export function Cabecera({ nombre, logo, telefono, items }: Props) {
               src={logo.src}
               alt=""
               width={160}
-              height={44}
-              className="h-9 w-auto max-w-24 flex-none object-contain md:h-11 md:max-w-40"
+              height={48}
+              className="h-10 w-auto max-w-[72px] flex-none object-contain object-left sm:max-w-32 md:h-12 md:max-w-40"
             />
           )}
-          <span className="min-w-0 text-[18px] leading-[1.15] font-extrabold text-balance">
+          <span className="min-w-0 text-[15px] leading-[1.15] font-bold tracking-[-0.01em] text-balance sm:text-[17px]">
             {nombre}
           </span>
         </Link>
-        <nav aria-label="Principal" className="hidden gap-1 md:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
           {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="flex min-h-11 items-center px-3.5 font-semibold text-tinta no-underline hover:underline hover:underline-offset-4"
+              className="flex min-h-11 items-center px-3 text-[15px] font-medium text-tinta no-underline hover:underline hover:underline-offset-[6px]"
             >
               {item.texto}
             </Link>
           ))}
         </nav>
+        {whatsapp && (
+          <EnlacePresupuesto
+            className={cn(buttonVariants({ variant: "presupuestoCabecera" }), "hidden md:inline-flex")}
+          >
+            Pedir presupuesto
+          </EnlacePresupuesto>
+        )}
         <BotonLlamada
           telefono={telefono}
-          className={buttonVariants({ variant: "llamadaCabecera" })}
+          className={cn(
+            buttonVariants({ variant: whatsapp ? "llamadaCabecera" : "llamadaCabeceraPrimaria" }),
+            "min-w-11"
+          )}
         >
-          <Phone aria-hidden="true" className="size-5 flex-none" />
-          <span className="md:hidden">Llamar</span>
-          <span className="hidden md:inline">{telefonoVisible(telefono)}</span>
+          <Phone aria-hidden="true" strokeWidth={1.5} className="size-[18px] flex-none" />
+          <span className={nombreLargo ? "sr-only sm:not-sr-only lg:hidden" : "lg:hidden"}>Llamar</span>
+          <span className="hidden lg:inline">{telefonoVisible(telefono)}</span>
         </BotonLlamada>
         <MenuMovil
           items={items}
+          whatsapp={whatsapp}
           llamada={
-            <BotonLlamada telefono={telefono} className={buttonVariants({ variant: "llamadaSheet" })}>
-              <Phone aria-hidden="true" className="size-6" />
+            <BotonLlamada
+              telefono={telefono}
+              className={cn(buttonVariants({ variant: "llamadaSecundaria" }), "min-h-13 font-semibold")}
+            >
+              <Phone aria-hidden="true" strokeWidth={1.5} className="size-[18px] flex-none" />
               <span>{telefonoVisible(telefono)}</span>
             </BotonLlamada>
           }

@@ -1,4 +1,4 @@
-import { formatearHorario, type LineaHorario, type SiteConfig } from "@andrei-leads/core";
+import { formatearHorario, type SiteConfig } from "@andrei-leads/core";
 
 type Contacto = SiteConfig["contacto"];
 
@@ -25,19 +25,9 @@ export function listaY(lista: string[]): string {
   return lista.slice(0, -1).join(", ") + " y " + lista[lista.length - 1];
 }
 
-/** Líneas de horario para pintar; con `urgencias24h`, añade la fila de urgencias. */
-export function horarioVisible(contacto: Pick<Contacto, "horario" | "urgencias24h">): LineaHorario[] {
-  const lineas = formatearHorario(contacto.horario).map((l) =>
-    l.horas === "0:00–23:59" ? { ...l, horas: "Abierto 24 horas" } : l
-  );
-  if (lineas.some((l) => l.horas === "Abierto 24 horas")) return lineas;
-  if (contacto.urgencias24h) lineas.push({ dias: "Urgencias", horas: "24 horas, todos los días" });
-  return lineas;
-}
-
-/** "Lunes a viernes 8:00–18:00 · Sábado 9:00–13:00". */
-export function horarioCorto(horario: LineaHorario[]): string {
-  return horario.map((h) => `${h.dias} ${h.horas}`).join(" · ");
+/** "Lunes a viernes 8:00–18:00 · Sábados 9:00–13:00". */
+export function horarioCorto(horario: Contacto["horario"]): string {
+  return formatearHorario(horario).map((h) => `${h.dias} ${h.horas}`).join(" · ");
 }
 
 /** "★★★★☆" para una puntuación de 1 a 5. */

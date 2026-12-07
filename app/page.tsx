@@ -1,47 +1,50 @@
-import { AMedida } from "@/components/secciones/AMedida";
-import { Averias } from "@/components/secciones/Averias";
-import { Confianza } from "@/components/secciones/Confianza";
+import config from "@/site.config";
 import { CtaFinal } from "@/components/secciones/CtaFinal";
+import { Garantias } from "@/components/secciones/Garantias";
 import { Hero } from "@/components/secciones/Hero";
+import { Marcas } from "@/components/secciones/Marcas";
 import { Preguntas } from "@/components/secciones/Preguntas";
 import { Proceso } from "@/components/secciones/Proceso";
 import { Resenas } from "@/components/secciones/Resenas";
-import { Tarifas } from "@/components/secciones/Tarifas";
+import { ServiciosCatalogo } from "@/components/secciones/ServiciosCatalogo";
+import { TrabajosLista } from "@/components/secciones/TrabajosLista";
 import { Zonas } from "@/components/secciones/Zonas";
-import { horarioVisible } from "@/lib/formato";
 import { mensajeGeneral } from "@/lib/mensajes";
-import config from "@/site.config";
 
+// Inicio: el Hero (con el asistente) lleva el único <h1>; el resto son h2.
 export default function Page() {
   const { negocio, contacto } = config;
+  const imagen = config.imagenesHero[0] ?? config.trabajos[0]?.imagenes[0];
   return (
     <>
       <Hero
         sector={negocio.sector}
         descripcionCorta={negocio.descripcionCorta}
         ciudad={contacto.direccion.ciudad}
-        urgencias24h={contacto.urgencias24h}
-        tiempoLlegada={contacto.tiempoLlegada}
-        horario={horarioVisible(contacto)}
+        valoracion={config.valoracion}
+        imagen={imagen}
+        servicios={config.servicios.map((s) => s.titulo)}
+        contacto={contacto}
+      />
+      <Resenas
+        resenas={config.resenas}
+        valoracion={config.valoracion}
+        fichaGoogle={contacto.fichaGoogle}
+        max={3}
+      />
+      <ServiciosCatalogo servicios={config.servicios} max={6} verTodos />
+      <Marcas marcas={config.marcas} />
+      <TrabajosLista trabajos={config.trabajos} galeria={config.galeria} max={3} verTodos />
+      <Proceso proceso={config.proceso} />
+      <Garantias garantias={config.garantias} anioFundacion={negocio.anioFundacion} />
+      <Zonas zonas={config.zonas} />
+      <Preguntas preguntas={config.preguntas} />
+      <CtaFinal
         telefono={contacto.telefono}
         whatsapp={contacto.whatsapp}
-        mensajeWhatsapp={mensajeGeneral(contacto)}
-        valoracion={config.valoracion}
-        hayResenas={config.resenas.length > 0}
+        mensaje={mensajeGeneral(contacto)}
+        conAsistente
       />
-      <Resenas resenas={config.resenas} valoracion={config.valoracion} fichaGoogle={contacto.fichaGoogle} />
-      <Averias servicios={config.servicios} telefono={contacto.telefono} />
-      <Confianza
-        anioFundacion={negocio.anioFundacion}
-        acreditaciones={config.acreditaciones}
-        garantias={config.garantias}
-      />
-      <Proceso proceso={config.proceso} />
-      <Tarifas tarifas={config.tarifas} />
-      <AMedida servicios={config.servicios} />
-      <Zonas zonas={config.zonas} telefono={contacto.telefono} />
-      <Preguntas preguntas={config.preguntas} titulo="Preguntas frecuentes" nivel="h2" />
-      <CtaFinal telefono={contacto.telefono} whatsapp={contacto.whatsapp} mensaje={mensajeGeneral(contacto)} />
     </>
   );
 }
